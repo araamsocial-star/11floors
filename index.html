@@ -6183,8 +6183,8 @@ scene.fog = new THREE.Fog(0xbfd8ee, 90, 260);
 const camera = new THREE.PerspectiveCamera(72, innerWidth/innerHeight, 0.05, 500);
 
 /* ---------------- lights ---------------- */
-scene.add(new THREE.AmbientLight(0xffffff, .62));
-const hemi = new THREE.HemisphereLight(0xcfe5ff, 0x8a7a66, .55); scene.add(hemi);
+scene.add(new THREE.AmbientLight(0xffffff, .74));
+const hemi = new THREE.HemisphereLight(0xcfe5ff, 0x8a7a66, .62); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff2dd, 1.6);
 sun.position.set(35, 55, -25); sun.castShadow = true;
 sun.shadow.mapSize.set(2048,2048);
@@ -6645,6 +6645,10 @@ function furnishLiving(r){
   const fo=cyl(.02,.3,.7,MAT.leaf,8); fo.position.y=.55; plant.add(fo);
   plant.position.set(r.x0+ (r.x1-r.x0)*.86, 0, r.z0+(r.z1-r.z0)*.16);
   g.add(plant);
+  // split AC on wall opposite sofa
+  g.add(box(.85,.3,.24,MAT.white,pw2.x,2.28,pw2.z));
+  // ceiling fan (animated)
+  addCeilingFan(mid.x, mid.z);
   scene.add(g);
   addFurnCollider(g);
   addLight(r,'living');
@@ -6705,6 +6709,8 @@ function furnishBed(r){
   // AC
   const acp=placeOnWall(r,{N:'S',S:'N',E:'W',W:'E'}[sp.s],.8,2.3);
   g.add(box(.8,.28,.22,MAT.white,acp.x,2.3,acp.z));
+  // ceiling fan (animated)
+  addCeilingFan(r.x0+(r.x1-r.x0)/2, r.z0+(r.z1-r.z0)/2);
   scene.add(g);
   addFurnCollider(g);
   addLight(r,'bed');
@@ -6767,6 +6773,25 @@ function furnishToi(r){
   const gl=box(.8,1.9,.03,MAT.glass, r.x0+.85, .95, r.z0+.62); g.add(gl);
   // floor grate
   g.add(box(.5,.02,.5,MAT.steel,r.x0+.55,.035,r.z0+.55));
+  // plumbing: geyser on wall + inlet pipe
+  const gyM=new THREE.MeshStandardMaterial({color:0xdfe3e8,metalness:.5,roughness:.4});
+  const gy=cyl(.19,.19,.5,gyM,16); gy.position.set(r.x0+.3,1.95,r.z0+.95); g.add(gy);
+  const pipe=cyl(.022,.022,.85,MAT.metal,10); pipe.position.set(r.x0+.3,1.32,r.z0+.95); g.add(pipe);
+  // exhaust fan on wall near ceiling
+  const ef=new THREE.Group();
+  ef.add(box(.34,.34,.05,MAT.white,0,0,0));
+  const bladeM=new THREE.MeshStandardMaterial({color:0x9aa4ad,metalness:.6,roughness:.4});
+  for(let i=0;i<3;i++){
+    const bl=box(.11,.02,.11,bladeM);
+    bl.position.set(Math.cos(i*2.094)*.09,.01,Math.sin(i*2.094)*.09);
+    ef.add(bl);
+  }
+  const efp=pickWall(r,['N','S','E','W']);
+  if(efp){
+    const ep=placeOnWall(r,efp.s,.34,.1);
+    ef.position.set(ep.x,H-.45,ep.z); ef.rotation.y=ep.rot;
+  } else { ef.position.set((r.x0+r.x1)/2,H-.45,(r.z0+r.z1)/2); }
+  g.add(ef);
   scene.add(g);
   addFurnCollider(g);
 }
@@ -6806,6 +6831,26 @@ function furnishFoyer(r){
 }
 function furnishDinStrip(r){ furnishDining(r); }
 
+/* ceiling fans */
+function addCeilingFan(x,z){
+  const fan=new THREE.Group();
+  fan.add(cyl(.025,.025,.32,MAT.metal,8)); fan.children[0].position.y=H-.16;
+  fan.add(cyl(.1,.12,.1,MAT.dark,14)); fan.children[1].position.y=H-.34;
+  const blades=new THREE.Group();
+  const bM=new THREE.MeshStandardMaterial({color:0xd8cdb8,roughness:.6});
+  for(let i=0;i<3;i++){
+    const b=box(.78,.018,.13,bM,0,0,0);
+    b.position.set(.44,0,0);
+    const holder=new THREE.Group();
+    holder.rotation.y=i*2.094+.5;
+    holder.add(b); blades.add(holder);
+  }
+  blades.position.y=H-.4; fan.add(blades);
+  fan.position.set(x,0,z);
+  fans.push(blades);
+  scene.add(fan);
+}
+
 function addLight(r,kind){
   const cx=(r.x0+r.x1)/2, cz=(r.z0+r.z1)/2;
   const fix=new THREE.Mesh(new THREE.CylinderGeometry(.22,.26,.06,16),
@@ -6843,12 +6888,22 @@ for(const e of MODEL.entries){
   if(e.edge==='E'){x=r.x1+0.55;z=e.c;}
   sp.position.set(x,2.35,z); scene.add(sp);
 }
-for(let x=8;x<44;x+=7){
-  const fix=new THREE.Mesh(new THREE.CylinderGeometry(.22,.26,.06,16),
-    new THREE.MeshStandardMaterial({color:0xfff6dd,emissive:0xffedb8,emissiveIntensity:1.2}));
-  fix.position.set(x,H-.1,10.91); scene.add(fix);
-  const pl=new THREE.PointLight(0xffe9c4,.5,8); pl.position.set(x,H-.5,10.91); scene.add(pl);
+for(let x=2.0;x<44.5;x+=3.2){
+  const tube=new THREE.Mesh(new THREE.BoxGeometry(1.15,.05,.09),
+    new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xfff3d0,emissiveIntensity:1.6}));
+  tube.position.set(x,H-.12,10.91); scene.add(tube);
+  const pl=new THREE.PointLight(0xffeecb,.85,10,1.6); pl.position.set(x,H-.55,10.91); scene.add(pl);
 }
+/* lobby + core lighting */
+function commonLight(x,z,inten,dist){
+  const fix=new THREE.Mesh(new THREE.CylinderGeometry(.22,.26,.06,16),
+    new THREE.MeshStandardMaterial({color:0xfff6dd,emissive:0xffedb8,emissiveIntensity:1.4}));
+  fix.position.set(x,H-.1,z); scene.add(fix);
+  const pl=new THREE.PointLight(0xffeecb,inten,dist,1.6); pl.position.set(x,H-.5,z); scene.add(pl);
+}
+commonLight((MODEL.lobbyE.x0+MODEL.lobbyE.x1)/2,(MODEL.lobbyE.z0+MODEL.lobbyE.z1)/2,.8,7);
+commonLight((MODEL.coreA.x0+MODEL.coreA.x1)/2,(MODEL.coreA.z0+MODEL.coreA.z1)/2,.85,8);
+commonLight((MODEL.coreB.x0+MODEL.coreB.x1)/2,(MODEL.coreB.z0+MODEL.coreB.z1)/2,.85,8);
 // passage side tables / notice board
 {
   const nb=new THREE.Group();
@@ -7070,6 +7125,7 @@ function loop(now){
   else if(mode==='orbit'){ orbitStep(dt); }
   else if(mode==='tour'&&tour){ tour(now); }
   fanT+=dt;
+  for(const f of fans) f.rotation.y=fanT*9;
   drawMap();
   renderer.render(scene,camera);
 }
