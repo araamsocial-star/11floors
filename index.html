@@ -6338,13 +6338,13 @@ const roomMat = name=>{
   return MAT.vitrified;
 };
 for(const r of MODEL.rooms){
-  floorSlab(r.x0,r.z0,r.x1,r.z1,roomMat(r.name),0.022);
+  floorSlab(r.x0,r.z0,r.x1,r.z1,roomMat(r.name),0.0);
 }
 // passage, lobby, foyer floors
-floorSlab(MODEL.passage.x0,MODEL.passage.z0,MODEL.passage.x1,MODEL.passage.z1,MAT.passage,0.024);
-floorSlab(MODEL.lobbyE.x0,MODEL.lobbyE.z0,MODEL.lobbyE.x1,MODEL.lobbyE.z1,MAT.passage,0.024);
-floorSlab(MODEL.coreA.x0,MODEL.coreA.z0,MODEL.coreA.x1,MODEL.coreA.z1,MAT.passage,0.024);
-floorSlab(MODEL.coreB.x0,MODEL.coreB.z0,MODEL.coreB.x1,MODEL.coreB.z1,MAT.passage,0.024);
+floorSlab(MODEL.passage.x0,MODEL.passage.z0,MODEL.passage.x1,MODEL.passage.z1,MAT.passage,0.0);
+floorSlab(MODEL.lobbyE.x0,MODEL.lobbyE.z0,MODEL.lobbyE.x1,MODEL.lobbyE.z1,MAT.passage,0.0);
+floorSlab(MODEL.coreA.x0,MODEL.coreA.z0,MODEL.coreA.x1,MODEL.coreA.z1,MAT.passage,0.0);
+floorSlab(MODEL.coreB.x0,MODEL.coreB.z0,MODEL.coreB.x1,MODEL.coreB.z1,MAT.passage,0.0);
 
 /* ---------------- walls with openings ---------------- */
 const colliders=[];   // {minX,maxX,minZ,maxZ}
