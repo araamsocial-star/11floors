@@ -96,7 +96,7 @@ MT = {
 # ---------------- helpers ----------------
 def box(x0, y0, z0, x1, y1, z1, m):
     """axis-aligned box from model-space coords (y=model z)"""
-    bpy.ops.mesh.primitive_cube_add(size=1)
+    bpy.ops.mesh.primitive_cube_add(size=2)
     o = bpy.context.active_object
     o.scale.x = max((x1-x0)/2, 1e-4)
     o.scale.y = max((y1-y0)/2, 1e-4)
@@ -132,6 +132,7 @@ def floor_mat(r):
 
 for r in M['rooms']:
     slab_floor(r['x0'], r['z0'], r['x1'], r['z1'], floor_mat(r))
+    box(r['x0'], r['z0'], H, r['x1'], r['z1'], H+.1, MT['ceil'])   # room ceiling
 for key in ('passage','lobbyE','coreA','coreB'):
     b = M[key]
     slab_floor(b['x0'], b['z0'], b['x1'], b['z1'], MT['pass_fl'])
@@ -290,9 +291,9 @@ def furnish_toi(r):
     box(cx-.19, z0+.12, .02, cx+.19, z0+.68, .3, MT['porcelain'])
     box(cx-.17, z0+.06, .3, cx+.17, z0+.24, .58, MT['porcelain'])
     box(cx-.2, z0+.08, .52, cx+.2, z0+.26, .9, MT['porcelain'])
-    # basin west wall
+    # basin west wall on solid pedestal
     cyl(x0+.28, cz, .86, .25, .16, MT['porcelain'], 20)
-    cyl(x0+.28, cz-.06, .42, .028, .88, MT['metal'], 10)
+    box(x0+.14, cz-.1, .02, x0+.42, cz+.1, .78, MT['porcelain'])
     box(x0+.06, cz-.35, 1.1, x0+.09, cz+.35, 1.7, MT['steel'])
     # shower + glass + head
     cyl(x0+.22, z0+.24, .95, .045, 1.9, MT['metal'], 10)
@@ -364,17 +365,17 @@ def area_light(x, y, z, size, power):
 
 for (unit, name), r in plan_rooms.items():
     cx, cz = (r['x0']+r['x1'])/2, (r['z0']+r['z1'])/2
-    area_light(cx, cz, H-.15, .5, 16 if not name.startswith('BED') else 12)
+    area_light(cx, cz, H-.15, .5, 22 if not name.startswith('BED') else 16)
 
 pb = M['passage']
 x = 2.0
 while x < 44.3:
     box(x-.55, 10.885, H-.14, x+.55, 10.935, H-.09, MT['tube'])
-    area_light(x, 10.91, H-.35, .4, 11)
+    area_light(x, 10.91, H-.35, .4, 14)
     x += 3.2
 for key in ('lobbyE','coreA','coreB'):
     b = M[key]
-    area_light((b['x0']+b['x1'])/2, (b['z0']+b['z1'])/2, H-.15, .4, 15)
+    area_light((b['x0']+b['x1'])/2, (b['z0']+b['z1'])/2, H-.15, .4, 20)
 
 sun = bpy.data.lights.new('sun', type='SUN')
 sun.energy = 1.1
@@ -459,8 +460,7 @@ scn.render.fps = FPS
 scn.render.image_settings.file_format = 'PNG'
 scn.render.filepath = f'{OUT}/f'
 scn.view_settings.view_transform = 'Standard'
-scn.view_settings.exposure = -0.55
-scn.view_settings.exposure = -0.55
+scn.view_settings.exposure = -0.45
 scn.view_settings.look = 'None'
 scn.render.use_persistent_data = True
 
@@ -516,8 +516,9 @@ if mode == 'stills':
             except KeyError:
                 continue
             x0, z0, x1, z1 = r['x0'], r['z0'], r['x1'], r['z1']
-            pos = (x0+.55, z0+.55)
-            tgt = ((x0+x1)/2, (z0+z1)/2 + (z1-z0)*.2)
+            cx, cz = (x0+x1)/2, (z0+z1)/2
+            pos = (cx, cz - (z1-z0)*.1)
+            tgt = (cx, z1 - .5)
         p = Vector((pos[0], pos[1], EYE))
         t = Vector((tgt[0], tgt[1], 1.15))
         cam.location = p
