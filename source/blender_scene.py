@@ -116,9 +116,9 @@ def slab_floor(x0, z0, x1, z1, m, top=0.0, th=.1):
     return box(x0, z0, top-th, x1, z1, top, m)
 
 # ---------------- ground ----------------
-box(-30, -30, -.5, 100, 60, -.02, MT['conc'])
-box(-6, -24, -.02, 70, 30, 0.0, MT['grass'])
-box(-2, 7.5, -.01, 60, 11.0, .01, MT['conc'])   # road strip
+box(-30, -30, -.5, 100, 60, -.06, MT['conc'])
+box(-6, -24, -.07, 70, 30, -.04, MT['grass'])
+box(-2, 7.5, -.05, 60, 11.0, -.035, MT['conc'])   # road strip
 
 # ---------------- floors / ceilings ----------------
 FL = {'KIT': MT['kit_fl']}
@@ -139,6 +139,7 @@ for key in ('passage','lobbyE','coreA','coreB'):
 
 # ---------------- walls with openings ----------------
 def wall_boxes(axis, pos, a0, a1, t, opens):
+    WB = -.06   # walls start below floor top so the base junction is sealed
     def seg(s0, s1, z0, z1):
         if s1 - s0 < 1e-3 or z1 - z0 < 1e-3: return
         if axis == 'h': box(s0, pos-t/2, z0, s1, pos+t/2, z1, MT['wall'] if t>.18 else MT['wallp'])
@@ -147,17 +148,17 @@ def wall_boxes(axis, pos, a0, a1, t, opens):
     for o in sorted(opens, key=lambda o: o['c']):
         s0, s1 = o['c']-o['w']/2, o['c']+o['w']/2
         s0, s1 = max(s0, a0), min(s1, a1)
-        if s0 > cur: seg(cur, s0, 0, H)
+        if s0 > cur: seg(cur, s0, WB, H)
         if o['kind'] == 'window':
             sill = o.get('sill', .9); wh = o.get('wh', 1.2)
-            seg(s0, s1, 0, sill)
+            seg(s0, s1, WB, sill)
             seg(s0, s1, sill+wh, H)
             if axis == 'h': box(s0, pos-.02, sill, s1, pos+.02, sill+wh, MT['glass'])
             else:           box(pos-.02, s0, sill, pos+.02, s1, sill+wh, MT['glass'])
         else:
             seg(s0, s1, DOOR_H, H)
         cur = s1
-    if cur < a1: seg(cur, a1, 0, H)
+    if cur < a1: seg(cur, a1, WB, H)
 
 for w in M['walls']:
     wall_boxes(w['axis'], w['pos'], w['a0'], w['a1'], w['t'], w.get('open', []))
@@ -179,7 +180,7 @@ def stair(x0, z0, x1, z1, n, rise, run, m=MT['conc']):
         box(x0, z0+i*run, 0, x1, z0+(i+1)*run, (i+1)*rise, m)
 def lift(x0, z0, x1, z1, label):
     cx, cy = (x0+x1)/2, (z0+z1)/2
-    box(x0, z0, 0, x1, z1, H, MT['wall'])
+    box(x0, z0, -.06, x1, z1, H, MT['wall'])
     box(x0+.1, z0+.1, 0, x1-.1, z1-.1, H-.1, MT['dark'])
     # door face on north (toward passage)
     box(x0+.15, z0-.06, 0, x0+.55, z0+.12, DOOR_H, MT['liftdoor'])
@@ -200,6 +201,8 @@ stair(42.3, 8.5, 44.5, 10.0, 5, .31, .3)
 lift(40.1, 8.35, 42.0, 10.05, 'STRETCHER LIFT')
 
 # ---------------- furniture ----------------
+STRUCTURAL = {o.name for o in bpy.data.objects if o.type == 'MESH'}
+
 def fan(x, y):
     cyl(x, y, H-.16, .025, .32, MT['metal'], 8)
     cyl(x, y, H-.34, .11, .1, MT['dark'], 12)
@@ -339,8 +342,9 @@ for (unit, name), r in plan_rooms.items():
     elif n == 'FOYER': furnish_foyer(r)
 
 # ---------------- edge bevel for realism ----------------
+# structural boxes (walls/floors/ground) stay sharp; furniture gets beveled.
 for ob in bpy.data.objects:
-    if ob.type == 'MESH':
+    if ob.type == 'MESH' and ob.name not in STRUCTURAL:
         bev = ob.modifiers.new('bev', 'BEVEL')
         bev.width = .012
         bev.segments = 2
