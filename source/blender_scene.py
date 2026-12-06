@@ -58,39 +58,39 @@ def checker_mat(name, c1, c2, scale=.55, rough=.5):
     return m
 
 MT = {
- 'wall':     mat('wall', (.89,.86,.80), .85),
- 'wallp':    mat('wallp', (.84,.80,.73), .85),
- 'ceil':     mat('ceil', (.95,.94,.92), .9),
- 'floor':    checker_mat('floor', (.78,.72,.62), (.68,.62,.53), .5),
- 'wood_fl':  checker_mat('wood_fl', (.55,.40,.27), (.47,.33,.21), 1.1),
- 'kit_fl':   checker_mat('kit_fl', (.72,.76,.78), (.62,.66,.68), .45),
- 'bath_fl':  checker_mat('bath_fl', (.74,.80,.84), (.64,.71,.76), .5),
- 'pass_fl':  checker_mat('pass_fl', (.70,.62,.50), (.60,.53,.42), .45),
- 'wood':     mat('wood', (.42,.29,.18), .55),
- 'wood_d':   mat('wood_d', (.30,.20,.12), .5),
- 'fabric':   mat('fabric', (.35,.42,.50), .95),
- 'fabric2':  mat('fabric2', (.55,.48,.40), .95),
- 'dark':     mat('dark', (.13,.14,.15), .4),
- 'white':    mat('white', (.93,.93,.92), .6),
- 'porcelain':mat('porcelain', (.95,.95,.94), .15),
- 'marble':   mat('marble', (.88,.89,.90), .25),
+ 'wall':     mat('wall', (.93,.88,.76), .85),
+ 'wallp':    mat('wallp', (.88,.82,.68), .85),
+ 'ceil':     mat('ceil', (.97,.95,.90), .9),
+ 'floor':    checker_mat('floor', (.82,.70,.48), (.66,.53,.34), .5),
+ 'wood_fl':  checker_mat('wood_fl', (.58,.36,.16), (.46,.26,.09), 1.1),
+ 'kit_fl':   checker_mat('kit_fl', (.62,.72,.74), (.48,.60,.62), .45),
+ 'bath_fl':  checker_mat('bath_fl', (.52,.72,.82), (.38,.58,.70), .5),
+ 'pass_fl':  checker_mat('pass_fl', (.74,.60,.36), (.60,.46,.26), .45),
+ 'wood':     mat('wood', (.48,.27,.10), .55),
+ 'wood_d':   mat('wood_d', (.38,.19,.07), .5),
+ 'fabric':   mat('fabric', (.16,.34,.60), .95),
+ 'fabric2':  mat('fabric2', (.66,.36,.18), .95),
+ 'dark':     mat('dark', (.10,.11,.13), .4),
+ 'white':    mat('white', (.95,.95,.94), .6),
+ 'porcelain':mat('porcelain', (.97,.97,.96), .15),
+ 'marble':   mat('marble', (.90,.91,.93), .25),
  'metal':    mat('metal', (.60,.64,.68), .35, .8),
  'steel':    mat('steel', (.55,.58,.62), .3, .9),
- 'ac':       mat('ac', (.92,.93,.94), .35),
- 'geyser':   mat('geyser', (.80,.83,.86), .3, .4),
- 'leaf':     mat('leaf', (.25,.45,.20), .8),
+ 'ac':       mat('ac', (.94,.95,.96), .35),
+ 'geyser':   mat('geyser', (.78,.82,.87), .3, .4),
+ 'leaf':     mat('leaf', (.18,.48,.14), .8),
  'soil':     mat('soil', (.24,.17,.12), 1),
- 'rug':      mat('rug', (.48,.36,.32), 1),
- 'mat':      mat('mat', (.29,.25,.22), 1),
+ 'rug':      mat('rug', (.66,.24,.16), 1),
+ 'mat':      mat('mat', (.32,.24,.14), 1),
  'glass':    mat('glass', (.75,.85,.90), .05, alpha=.14),
- 'screen':   mat('screen', (.04,.09,.16), .2, emit=1.2),
- 'lamp':     mat('lamp', (1,.93,.78), .3, emit=26),
- 'tube':     mat('tube', (1,.96,.85), .3, emit=30),
- 'door':     mat('door', (.62,.50,.36), .55),
+ 'screen':   mat('screen', (.03,.08,.18), .2, emit=.6),
+ 'lamp':     mat('lamp', (1,.93,.78), .3, emit=4),
+ 'tube':     mat('tube', (1,.96,.85), .3, emit=6),
+ 'door':     mat('door', (.66,.44,.20), .55),
  'liftdoor': mat('liftdoor', (.70,.73,.76), .25, .85),
- 'conc':     mat('conc', (.62,.61,.59), .95),
- 'grass':    mat('grass', (.30,.42,.22), 1),
- 'red':      mat('red', (.55,.14,.14), .7),
+ 'conc':     mat('conc', (.60,.59,.57), .95),
+ 'grass':    mat('grass', (.24,.46,.16), 1),
+ 'red':      mat('red', (.68,.08,.08), .7),
 }
 
 # ---------------- helpers ----------------
@@ -220,16 +220,19 @@ def furnish_living(r):
     sw = min(2.3, max(1.6, w*.55))
     # sofa along south wall
     if d >= 2.4:
-        box(cx-sw/2, z1-.9, .1, cx+sw/2, z1-.06, .52, MT['fabric'])
+        box(cx-sw/2, z1-.9, .01, cx+sw/2, z1-.06, .52, MT['fabric'])
         box(cx-sw/2, z1-.28, .5, cx+sw/2, z1-.06, 1.0, MT['fabric'])
-        box(cx-sw/2, z1-.9, .1, cx-sw/2+.16, z1-.06, .82, MT['fabric2'])
-        box(cx+sw/2-.16, z1-.9, .1, cx+sw/2, z1-.06, .82, MT['fabric2'])
-        # coffee table
-        box(cx-.5, cz-.25, .3, cx+.5, cz+.25, .46, MT['wood_d'])
+        box(cx-sw/2, z1-.9, .01, cx-sw/2+.16, z1-.06, .82, MT['fabric2'])
+        box(cx+sw/2-.16, z1-.9, .01, cx+sw/2, z1-.06, .82, MT['fabric2'])
+        # coffee table with legs
+        for lx in (-.42, .42):
+            for ly in (-.18, .18):
+                box(cx+lx-.03, cz+ly-.03, 0, cx+lx+.03, cz+ly+.03, .4, MT['wood_d'])
+        box(cx-.5, cz-.25, .4, cx+.5, cz+.25, .46, MT['wood_d'])
         # rug
         box(cx-1.2, cz-.9, .012, cx+1.2, cz+.9, .028, MT['rug'])
         # tv unit on north wall
-        box(cx-.75, z0+.1, .1, cx+.75, z0+.5, .62, MT['wood_d'])
+        box(cx-.75, z0+.1, .01, cx+.75, z0+.5, .62, MT['wood_d'])
         box(cx-.7, z0+.16, 1.0, cx+.7, z0+.2, 1.62, MT['dark'])
         box(cx-.66, z0+.2, 1.04, cx+.66, z0+.22, 1.58, MT['screen'])
         ac_unit(cx, z0+.16, 0)
@@ -245,19 +248,19 @@ def furnish_bed(r):
     w, d = x1-x0, z1-z0
     bw = min(1.6, w-.9); bl = 2.0
     by = z0 + bl/2 + .12
-    box(cx-bw/2-.04, by-bl/2-.04, .12, cx+bw/2+.04, by+bl/2+.04, .42, MT['wood_d'])
-    box(cx-bw/2-.08, by-bl/2-.08, .42, cx+bw/2+.08, by-bl/2+.02, 1.05, MT['wood_d'])
-    box(cx-bw/2+.05, by-bl/2+.1, .42, cx+bw/2-.05, by+bl/2-.15, .56, MT['white'])
-    box(cx-bw/2+.05, by+bl/2-.7, .48, cx+bw/2-.05, by+bl/2-.15, .62, MT['fabric2'])
-    box(cx-bw/2+.15, by+.2, .5, cx+bw/2-.15, by+.75, .64, MT['red'])
+    box(cx-bw/2-.04, by-bl/2-.04, .02, cx+bw/2+.04, by+bl/2+.04, .32, MT['wood_d'])
+    box(cx-bw/2-.08, by-bl/2-.08, .32, cx+bw/2+.08, by-bl/2+.02, 1.0, MT['wood_d'])
+    box(cx-bw/2+.05, by-bl/2+.05, .32, cx+bw/2-.05, by+bl/2-.15, .46, MT['white'])
+    box(cx-bw/2+.05, by+bl/2-.7, .4, cx+bw/2-.05, by+bl/2-.15, .54, MT['fabric2'])
+    box(cx-bw/2+.15, by+.2, .42, cx+bw/2-.15, by+.75, .56, MT['red'])
     for s in (-1, 1):
         nx = cx + s*(bw/2+.32)
-        box(nx-.2, by-.22, .12, nx+.2, by+.22, .6, MT['wood'])
-        cyl(nx, by, .75, .05, .28, MT['metal'], 10)
-        cyl(nx, by, .95, .09, .16, MT['lamp'], 12)
+        box(nx-.2, by-.22, .02, nx+.2, by+.22, .5, MT['wood'])
+        cyl(nx, by, .62, .05, .26, MT['metal'], 10)
+        cyl(nx, by, .8, .09, .16, MT['lamp'], 12)
     # wardrobe on east wall
     ww = min(1.8, d-.5)
-    box(x1-.62, cz-ww/2, .1, x1-.06, cz+ww/2, 2.25, MT['wood_d'])
+    box(x1-.62, cz-ww/2, .02, x1-.06, cz+ww/2, 2.25, MT['wood_d'])
     for i in (1, 2):
         box(x1-.34, cz-ww/2+i*ww/3-.008, .15, x1-.30, cz-ww/2+i*ww/3+.008, 2.2, MT['metal'])
     ac_unit(cx, z0+.14, 0)
@@ -267,26 +270,26 @@ def furnish_kit(r):
     x0, z0, x1, z1 = r['x0'], r['z0'], r['x1'], r['z1']
     w = x1-x0
     L = min(w-.5, 2.4)
-    box(x0+.2, z0+.06, .1, x0+.2+L, z0+.68, .9, MT['marble'])
-    box(x0+.14, z0+.0, .92, x0+.26+L, z0+.74, .96, MT['marble'])
+    box(x0+.2, z0+.06, .02, x0+.2+L, z0+.68, .82, MT['marble'])
+    box(x0+.14, z0+.0, .82, x0+.26+L, z0+.74, .86, MT['marble'])
     box(x0+.2, z0+.06, 1.5, x0+.2+L, z0+.42, 2.25, MT['wood_d'])
-    box(x0+.2+L*.35-.27, z0+.14, .96, x0+.2+L*.35+.27, z0+.6, 1.0, MT['steel'])
-    cyl(x0+.2+L*.35, z0+.24, 1.1, .018, .3, MT['metal'], 10)
-    box(x0+.2+L*.72-.3, z0+.14, .96, x0+.2+L*.72+.3, z0+.6, .99, MT['dark'])
+    box(x0+.2+L*.35-.27, z0+.14, .86, x0+.2+L*.35+.27, z0+.6, .9, MT['steel'])
+    cyl(x0+.2+L*.35, z0+.24, 1.0, .018, .3, MT['metal'], 10)
+    box(x0+.2+L*.72-.3, z0+.14, .86, x0+.2+L*.72+.3, z0+.6, .89, MT['dark'])
     box(x0+.2+L*.72-.3, z0+.08, 1.7, x0+.2+L*.72+.3, z0+.48, 2.2, MT['steel'])
     if w > 2.0:
-        box(x1-.76, z0+.08, .1, x1-.08, z0+.74, 1.85, MT['metal'])
+        box(x1-.76, z0+.08, .02, x1-.08, z0+.74, 1.85, MT['metal'])
 
 def furnish_toi(r):
     x0, z0, x1, z1 = r['x0'], r['z0'], r['x1'], r['z1']
     cx, cz = (x0+x1)/2, (z0+z1)/2
     # wc on north wall
-    box(cx-.19, z0+.12, .18, cx+.19, z0+.68, .44, MT['porcelain'])
-    box(cx-.17, z0+.06, .3, cx+.17, z0+.24, .62, MT['porcelain'])
-    box(cx-.2, z0+.08, .55, cx+.2, z0+.26, .95, MT['porcelain'])
+    box(cx-.19, z0+.12, .02, cx+.19, z0+.68, .3, MT['porcelain'])
+    box(cx-.17, z0+.06, .3, cx+.17, z0+.24, .58, MT['porcelain'])
+    box(cx-.2, z0+.08, .52, cx+.2, z0+.26, .9, MT['porcelain'])
     # basin west wall
     cyl(x0+.28, cz, .86, .25, .16, MT['porcelain'], 20)
-    cyl(x0+.28, cz-.06, .45, .028, .8, MT['metal'], 10)
+    cyl(x0+.28, cz-.06, .42, .028, .88, MT['metal'], 10)
     box(x0+.06, cz-.35, 1.1, x0+.09, cz+.35, 1.7, MT['steel'])
     # shower + glass + head
     cyl(x0+.22, z0+.24, .95, .045, 1.9, MT['metal'], 10)
@@ -305,26 +308,26 @@ def furnish_dining(r):
     w, d = x1-x0, z1-z0
     if d <= .85:
         box(x0+.2, cz-.26, .5, x1-.2, cz+.26, .95, MT['marble'])
-        box(x0+.22, cz-.24, .1, x1-.22, cz+.24, .5, MT['wood_d'])
+        box(x0+.22, cz-.24, .02, x1-.22, cz+.24, .5, MT['wood_d'])
         for s in (-.5, .5):
             cyl(cx+s, cz-.45 if cz < (z0+z1)/2 else cz+.45, .31, .15, .62, MT['fabric2'], 12)
     else:
         box(cx-.6, cz-.4, .68, cx+.6, cz+.4, .76, MT['wood_d'])
         for sx in (-.48, .48):
             for sy in (-.28, .28):
-                box(cx+sx-.035, cz+sy-.035, .1, cx+sx+.035, cz+sy+.035, .68, MT['wood_d'])
+                box(cx+sx-.035, cz+sy-.035, .02, cx+sx+.035, cz+sy+.035, .68, MT['wood_d'])
         for s in (-.32, .32):
-            box(cx+s-.2, cz-.85, .1, cx+s+.2, cz-.45, .55, MT['fabric'])
-            box(cx+s-.2, cz-.85, .55, cx+s+.2, cz-.63, 1.0, MT['fabric'])
-            box(cx+s-.2, cz+.45, .1, cx+s+.2, cz+.85, .55, MT['fabric'])
-            box(cx+s-.2, cz+.63, .55, cx+s+.2, cz+.85, 1.0, MT['fabric'])
+            box(cx+s-.2, cz-.85, .02, cx+s+.2, cz-.45, .47, MT['fabric'])
+            box(cx+s-.2, cz-.85, .47, cx+s+.2, cz-.63, .92, MT['fabric'])
+            box(cx+s-.2, cz+.45, .02, cx+s+.2, cz+.85, .47, MT['fabric'])
+            box(cx+s-.2, cz+.63, .47, cx+s+.2, cz+.85, .92, MT['fabric'])
 
 def furnish_foyer(r):
     x0, z0, x1, z1 = r['x0'], r['z0'], r['x1'], r['z1']
     cx, cz = (x0+x1)/2, (z0+z1)/2
     box(cx-.5, cz-.3, .012, cx+.5, cz+.3, .03, MT['mat'])
     if z1-z0 > 1.0:
-        box(cx-.45, z0+.06, .1, cx+.45, z0+.36, .55, MT['wood'])
+        box(cx-.45, z0+.06, .02, cx+.45, z0+.36, .55, MT['wood'])
 
 for (unit, name), r in plan_rooms.items():
     n = name
@@ -335,10 +338,20 @@ for (unit, name), r in plan_rooms.items():
     elif n == 'DINING': furnish_dining(r)
     elif n == 'FOYER': furnish_foyer(r)
 
+# ---------------- edge bevel for realism ----------------
+for ob in bpy.data.objects:
+    if ob.type == 'MESH':
+        bev = ob.modifiers.new('bev', 'BEVEL')
+        bev.width = .012
+        bev.segments = 2
+        bev.limit_method = 'ANGLE'
+        bev.angle_limit = math.radians(50)
+
 # ---------------- lights ----------------
 def area_light(x, y, z, size, power):
     L = bpy.data.lights.new('al', type='AREA')
     L.energy = power; L.size = size; L.color = (1, .93, .8)
+    L.diffuse_factor = 1.0
     o = bpy.data.objects.new('al', L)
     o.location = (x, y, z)
     scn.collection.objects.link(o)
@@ -347,20 +360,20 @@ def area_light(x, y, z, size, power):
 
 for (unit, name), r in plan_rooms.items():
     cx, cz = (r['x0']+r['x1'])/2, (r['z0']+r['z1'])/2
-    area_light(cx, cz, H-.15, .5, 40 if not name.startswith('BED') else 30)
+    area_light(cx, cz, H-.15, .5, 16 if not name.startswith('BED') else 12)
 
 pb = M['passage']
 x = 2.0
 while x < 44.3:
     box(x-.55, 10.885, H-.14, x+.55, 10.935, H-.09, MT['tube'])
-    area_light(x, 10.91, H-.35, .4, 26)
+    area_light(x, 10.91, H-.35, .4, 11)
     x += 3.2
 for key in ('lobbyE','coreA','coreB'):
     b = M[key]
-    area_light((b['x0']+b['x1'])/2, (b['z0']+b['z1'])/2, H-.15, .4, 34)
+    area_light((b['x0']+b['x1'])/2, (b['z0']+b['z1'])/2, H-.15, .4, 15)
 
 sun = bpy.data.lights.new('sun', type='SUN')
-sun.energy = 2.5
+sun.energy = 1.1
 sun.angle = math.radians(2.5)
 so = bpy.data.objects.new('sun', sun)
 so.rotation_euler = Euler((math.radians(55), 0, math.radians(215)))
@@ -375,7 +388,7 @@ sky.sky_type = 'SINGLE_SCATTERING'
 sky.sun_disc = False
 sky.sun_elevation = math.radians(35)
 wld.node_tree.links.new(sky.outputs['Color'], bg.inputs['Color'])
-bg.inputs['Strength'].default_value = .4
+bg.inputs['Strength'].default_value = .14
 
 # notice board in passage
 box(32.9, 10.30, 1.0, 35.1, 10.38, 2.2, MT['dark'])
@@ -441,8 +454,10 @@ scn.render.resolution_x, scn.render.resolution_y = RES
 scn.render.fps = FPS
 scn.render.image_settings.file_format = 'PNG'
 scn.render.filepath = f'{OUT}/f'
-scn.view_settings.view_transform = 'AgX'
-scn.view_settings.look = 'AgX - Base Contrast'
+scn.view_settings.view_transform = 'Standard'
+scn.view_settings.exposure = -0.55
+scn.view_settings.exposure = -0.55
+scn.view_settings.look = 'None'
 scn.render.use_persistent_data = True
 
 cam_data = bpy.data.cameras.new('cam')
@@ -470,7 +485,46 @@ for f in range(n_frames):
     cam.keyframe_insert('rotation_quaternion', frame=f)
 
 mode = sys.argv[-1] if sys.argv else 'all'
-if mode == 'test':
+if mode == 'stills':
+    import time
+    os.makedirs(f'{W}/stills', exist_ok=True)
+    heroes = [
+        ('passage',  (42.0, 11.4), (10.0, 10.91)),
+        ('core',     (27.2, 10.6), (25.2, 8.6)),
+        ('u01living',(37.2, 5.4),  (38.6, 8.6)),
+        ('u01kit',   None, None),
+        ('u05living',None, None),
+        ('u07living',None, None),
+        ('u08living',None, None),
+        ('u02living',None, None),
+    ]
+    scn.render.resolution_x, scn.render.resolution_y = 1280, 720
+    scn.cycles.samples = 24
+    scn.cycles.adaptive_threshold = .03
+    cam_data.lens = 24
+    cam.animation_data_clear()
+    for name, pos, tgt in heroes:
+        if pos is None:
+            try:
+                r = plan_rooms[({'u01kit':('U01','KIT'),'u05living':('U05','LIVING'),
+                                 'u07living':('U07','LIVING'),'u08living':('U08','LIVING'),
+                                 'u02living':('U02','LIVING')}[name])]
+            except KeyError:
+                continue
+            x0, z0, x1, z1 = r['x0'], r['z0'], r['x1'], r['z1']
+            pos = (x0+.55, z0+.55)
+            tgt = ((x0+x1)/2, (z0+z1)/2 + (z1-z0)*.2)
+        p = Vector((pos[0], pos[1], EYE))
+        t = Vector((tgt[0], tgt[1], 1.15))
+        cam.location = p
+        cam.rotation_mode = 'QUATERNION'
+        cam.rotation_quaternion = (t-p).to_track_quat('-Z','Y')
+        scn.frame_set(1)
+        t0 = time.time()
+        scn.render.filepath = f'{W}/stills/{name}'
+        bpy.ops.render.render(write_still=True)
+        print(f'STILL {name} {time.time()-t0:.1f}s', flush=True)
+elif mode == 'test':
     for f in (n_frames//3, n_frames//2, 2*n_frames//3):
         scn.frame_set(f)
         import time; t0 = time.time()
